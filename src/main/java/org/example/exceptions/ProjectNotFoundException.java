@@ -1,0 +1,21 @@
+package org.example.exceptions;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class ProjectNotFoundException extends RuntimeException {
+
+    public ProjectNotFoundException(String projectName) {
+        super("Проект с названием '" + projectName + "' не найден");
+    }
+
+    // Дополнительные конструкторы если нужны
+    public ProjectNotFoundException(Long projectId) {
+        super("Проект с ID " + projectId + " не найден");
+    }
+
+    public ProjectNotFoundException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}

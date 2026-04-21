@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админка — Управление</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<!-- Initial loading screen -->
+<div id="initialLoading">
+    <div class="loading-spinner"></div>
+    <p>Загрузка панели администратора...</p>
+</div>
+
+<!-- Main application (hidden until loaded) -->
+<div id="appContainer" class="container hidden">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h1>ИУЦТ</h1>
+            <p>Проектная деятельность</p>
+        </div>
+        <div class="user-profile">
+            <div class="avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-info">
+                <h3 id="userNameSidebar">Гость</h3>
+                <p>Администратор</p>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Главная</span>
+            </li>
+            <li class="nav-item" data-page="admin-projects">
+                <i class="fas fa-list-alt"></i>
+                <span>Управление темами</span>
+            </li>
+            <li class="nav-item" data-page="admin-groups">
+                <i class="fas fa-user-friends"></i>
+                <span>Управление группами</span>
+            </li>
+            <li class="nav-item" data-page="admin-users">
+                <i class="fas fa-users-cog"></i>
+                <span>Управление пользователями</span>
+            </li>
+            <li class="nav-item" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Выйти</span>
+            </li>
+        </ul>
+        <!-- Theme switcher -->
+        <div class="theme-switch-container">
+            <button class="theme-toggle-btn" id="themeToggle">
+                <i class="fas fa-moon"></i>
+                <span>Тёмная тема</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1 class="page-title">Администрирование — ИУЦТ</h1>
+            <div class="header-actions">
+                <!-- Notification icon -->
+                <div class="notification-wrapper">
+                    <div class="notification-icon" id="notificationIcon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                    </div>
+
+                    <!-- Notification menu -->
+                    <div class="notification-menu" id="notificationMenu">
+                        <div class="notification-header">
+                            <h3>Уведомления</h3>
+                            <button class="mark-all-read" id="markAllReadBtn">
+                                <i class="fas fa-check-double"></i> Прочитать все
+                            </button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <div class="loading">Загрузка уведомлений...</div>
+                        </div>
+                        <div class="notification-footer">
+                            <button class="show-all-btn" id="showAllNotificationsBtn">
+                                Показать все
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Refresh button -->
+                <button class="btn btn-secondary" onclick="refreshCurrentSection()" title="Обновить">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active"></div>
+
+        <!-- Admin Sections -->
+        <div id="admin-projects" class="content-section"></div>
+        <div id="admin-groups" class="content-section"></div>
+        <div id="admin-users" class="content-section"></div>
+    </div>
+</div>
+
+<!-- Модальные окна -->
+<!-- 1. Добавить тему проекта -->
+<div id="addProjectModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Добавить тему проекта</h2>
+            <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="addProjectTitle">Название темы *</label>
+                <input type="text" id="addProjectTitle" class="form-control" placeholder="Введите название темы" required>
+            </div>
+            <div class="form-group">
+                <label for="addProjectDescription">Описание *</label>
+                <textarea id="addProjectDescription" class="form-control" rows="4" placeholder="Опишите проект" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="addProjectDepartment">Кафедра/Направление *</label>
+                <input type="text" id="addProjectDepartment" class="form-control" placeholder="Введите название кафедры">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="confirmAddProjectBtn">Добавить</button>
+                <button class="btn btn-secondary close-btn">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Добавить группу -->
+<div class="modal" id="addGroupModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">Добавить новую группу</div>
+            <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="addGroupName">Название группы *</label>
+                <input type="text" id="addGroupName" class="form-control" placeholder="Например: УВП-111" required>
+            </div>
+            <div class="form-group">
+                <label for="addGroupStatus">Статус группы</label>
+                <select id="addGroupStatus" class="form-control">
+                    <option value="true">Активна</option>
+                    <option value="false">Неактивна</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="confirmAddGroupBtn">Создать группу</button>
+                <button class="btn btn-secondary close-btn">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Добавить пользователя -->
+<div class="modal" id="addUserModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">Добавить нового пользователя</div>
+            <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="addUsername">Username *</label>
+                    <input type="text" id="addUsername" class="form-control" placeholder="Логин пользователя" required>
+                </div>
+                <div class="form-group">
+                    <label for="addPassword">Пароль *</label>
+                    <input type="password" id="addPassword" class="form-control" placeholder="Пароль" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="addFullName">ФИО *</label>
+                <input type="text" id="addFullName" class="form-control" placeholder="Полное имя пользователя" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="addUserRole">Роль *</label>
+                    <select id="addUserRole" class="form-control" required>
+                        <option value="">Выберите роль</option>
+                        <option value="student">Студент</option>
+                        <option value="teacher">Преподаватель</option>
+                        <option value="admin">Администратор</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="addUserEnabled">Статус</label>
+                    <select id="addUserEnabled" class="form-control">
+                        <option value="true">Активен</option>
+                        <option value="false">Неактивен</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="addUserGroup">Группа (для студентов) *</label>
+                <select id="addUserGroup" class="form-control">
+                    <option value="">Загрузка групп...</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="confirmAddUserBtn">Создать пользователя</button>
+                <button class="btn btn-secondary close-btn">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Модальное окно всех уведомлений -->
+<div class="modal" id="allNotificationsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Все уведомления</h3>
+            <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="notification-list-full" id="allNotificationsList">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 5. Модальное окно профиля пользователя -->
+<div id="profileModal" class="modal">
+    <div class="modal-content" style="max-width: 450px;">
+        <div class="modal-header">
+            <h2 class="modal-title">Личный кабинет</h2>
+            <button class="close-btn" id="closeProfileModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="profile-avatar-container">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+
+            <div class="profile-info">
+                <div class="profile-info-header">
+                    <h3 id="profileFullName">Администратор</h3>
+                    <span class="profile-role-badge" id="profileRole">Администратор</span>
+                </div>
+
+                <div class="profile-details-grid">
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-user"></i>
+                            <span>Логин</span>
+                        </div>
+                        <div class="detail-value" id="profileUsername">admin</div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-envelope"></i>
+                            <span>Email</span>
+                        </div>
+                        <div class="detail-value" id="profileEmail">admin@edu.ru</div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-building"></i>
+                            <span>Отдел</span>
+                        </div>
+                        <div class="detail-value" id="profileGroup">Администрация</div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-project-diagram"></i>
+                            <span>Проектов</span>
+                        </div>
+                        <div class="detail-value" id="profileProjectsCount">0</div>
+                    </div>
+                </div>
+
+                <div class="profile-detail-item">
+                    <div class="detail-label">
+                        <i class="fas fa-clock"></i>
+                        <span>Срок действия пароля</span>
+                    </div>
+                    <div class="detail-value" id="passwordExpiryInfo">
+                        Загрузка...
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary" id="changePasswordBtn">
+                        <i class="fas fa-key"></i> Изменить пароль
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6. Модальное окно смены пароля -->
+<div id="changePasswordModal" class="modal">
+    <div class="modal-content" style="max-width: 450px;">
+        <div class="modal-header">
+            <h2 class="modal-title">Изменение пароля</h2>
+            <button class="close-btn" id="closePasswordModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="currentPassword">Текущий пароль *</label>
+                <input type="password" id="currentPassword" class="form-control" placeholder="Введите текущий пароль" required>
+            </div>
+
+            <div class="form-group">
+                <label for="newPassword">Новый пароль *</label>
+                <input type="password" id="newPassword" class="form-control" placeholder="Введите новый пароль" required>
+                <small style="color: #80868b; margin-top: 5px; display: block;">
+                    Минимум 8 символов, должна содержать буквы и цифры
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Подтверждение пароля *</label>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Повторите новый пароль" required>
+            </div>
+
+            <div class="password-strength">
+                <div class="strength-bars">
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                </div>
+                <span class="strength-text">Сложность пароля</span>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" id="confirmPasswordChangeBtn">
+                    <i class="fas fa-save"></i> Сохранить пароль
+                </button>
+                <button class="btn btn-secondary" id="cancelPasswordChangeBtn">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Контейнеры для уведомлений -->
+<div id="notification-container"></div>
+<div id="notification-popup-container"></div>
+<div id="toast-container"></div>
+
+<!-- WebSocket библиотеки -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script th:src="@{/js/admin.js}"></script>
+
+<!-- Inline initialization -->
+<script>
+    window.refreshCurrentSection = function() {
+        const activeSection = document.querySelector('.content-section.active');
+        if (activeSection) {
+            const sectionId = activeSection.id;
+            console.log('Обновление секции:', sectionId);
+
+            if (sectionId === 'admin-projects' && typeof loadAdminProjectsSection === 'function') {
+                loadAdminProjectsSection();
+            } else if (sectionId === 'admin-groups' && typeof loadAdminGroupsSection === 'function') {
+                loadAdminGroupsSection();
+            } else if (sectionId === 'admin-users' && typeof loadAdminUsersSection === 'function') {
+                loadAdminUsersSection();
+            } else if (sectionId === 'dashboard' && typeof loadDashboardSection === 'function') {
+                loadDashboardSection();
+            }
+        }
+    };
+
+    window.showAllNotifications = function() {
+        const modal = document.getElementById('allNotificationsModal');
+        if (modal) {
+            const menu = document.getElementById('notificationMenu');
+            if (menu) menu.classList.remove('show');
+
+            if (typeof loadAllNotifications === 'function') {
+                loadAllNotifications();
+            }
+
+            modal.classList.add('active');
+        }
+        return false;
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная — Преподаватель</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/teacher.css}">
+</head>
+<body>
+<!-- Initial loading screen -->
+<div id="initialLoading">
+    <div class="loading-spinner"></div>
+    <p>Загрузка панели преподавателя...</p>
+</div>
+
+<!-- Main application (hidden until loaded) -->
+<div id="appContainer" class="container hidden">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h1>ИУЦТ</h1>
+            <p>Проектная деятельность</p>
+        </div>
+        <div class="user-profile">
+            <div class="avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-info">
+                <h3 id="userNameSidebar">Гость</h3>
+                <p>Преподаватель</p>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Главная</span>
+            </li>
+            <li class="nav-item" data-page="projects">
+                <i class="fas fa-project-diagram"></i>
+                <span>Темы проектов</span>
+            </li>
+            <li class="nav-item" data-page="teacher-groups">
+                <i class="fas fa-users"></i>
+                <span>Мои группы</span>
+            </li>
+            <li class="nav-item" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Выйти</span>
+            </li>
+        </ul>
+        <!-- Theme switcher -->
+        <div class="theme-switch-container">
+            <button class="theme-toggle-btn" id="themeToggle">
+                <i class="fas fa-moon"></i>
+                <span>Тёмная тема</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1 class="page-title">Проектная деятельность ИУЦТ</h1>
+            <div class="header-actions">
+                <!-- Notification icon (placeholder) -->
+                <div class="notification-wrapper">
+                    <div class="notification-icon" id="notificationIcon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="welcome-card">
+                <h2>Проектная деятельность в РУТ (МИИТ)</h2>
+                <div class="project-activity-info">
+                    <p>С 2021 года в Российском университете транспорта во все учебные планы специалитета и бакалавриата внедрена новая дисциплина — «Проектная деятельность».</p>
+                    <p>Подобная образовательная модель направлена на получение практического опыта по специальности. Студенты получают новые компетенции, работая над проектами, которые решают задачи реального сектора экономики, компании или государственной организации.</p>
+                    <p>Ваша роль как преподавателя — курировать проектные группы, давать экспертные оценки и направлять студентов в процессе работы.</p>
+                    <p>Спасибо за ваш вклад в развитие проектной культуры в ИУЦТ!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Placeholder for other sections -->
+        <div id="projects" class="content-section"></div>
+        <div id="teacher-groups" class="content-section"></div>
+    </div>
+</div>
+
+<!-- Модальные окна -->
+<!-- 1. Детали проекта -->
+<div id="projectDetailsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title" id="projectDetailsTitle">Детали проекта</h2>
+            <button class="close-btn" id="closeProjectDetailsModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="projectDetailsContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Чат группы (заглушка) -->
+<div id="groupChatModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title" id="groupChatTitle">Чат группы</h2>
+            <button class="close-btn" id="closeGroupChatModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Функционал чата будет реализован в следующей версии.</p>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Модальное окно профиля пользователя -->
+<div id="profileModal" class="modal">
+    <div class="modal-content" style="max-width: 450px;">
+        <div class="modal-header">
+            <h2 class="modal-title">Личный кабинет</h2>
+            <button class="close-btn" id="closeProfileModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="profile-avatar-container">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+
+            <div class="profile-info">
+                <div class="profile-info-header">
+                    <h3 id="profileFullName">Иван Петров</h3>
+                    <span class="profile-role-badge" id="profileRole">Преподаватель</span>
+                </div>
+
+                <div class="profile-details-grid">
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-user"></i>
+                            <span>Логин</span>
+                        </div>
+                        <div class="detail-value" id="profileUsername">ivan.petrov</div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-envelope"></i>
+                            <span>Email</span>
+                        </div>
+                        <div class="detail-value" id="profileEmail">ivan.petrov@edu.ru</div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Кафедра</span>
+                        </div>
+                        <div class="detail-value" id="profileGroup">ИУЦТ</div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-project-diagram"></i>
+                            <span>Проектов</span>
+                        </div>
+                        <div class="detail-value" id="profileProjectsCount">3</div>
+                    </div>
+                </div>
+
+                <div class="profile-detail-item">
+                    <div class="detail-label">
+                        <i class="fas fa-clock"></i>
+                        <span>Срок действия пароля</span>
+                    </div>
+                    <div class="detail-value" id="passwordExpiryInfo">
+                        Загрузка...
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary" id="changePasswordBtn">
+                        <i class="fas fa-key"></i> Изменить пароль
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Модальное окно смены пароля -->
+<div id="changePasswordModal" class="modal">
+    <div class="modal-content" style="max-width: 450px;">
+        <div class="modal-header">
+            <h2 class="modal-title">Изменение пароля</h2>
+            <button class="close-btn" id="closePasswordModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="currentPassword">Текущий пароль *</label>
+                <input type="password" id="currentPassword" class="form-control" placeholder="Введите текущий пароль" required>
+            </div>
+
+            <div class="form-group">
+                <label for="newPassword">Новый пароль *</label>
+                <input type="password" id="newPassword" class="form-control" placeholder="Введите новый пароль" required>
+                <small style="color: #80868b; margin-top: 5px; display: block;">
+                    Минимум 8 символов, должна содержать буквы и цифры
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Подтверждение пароля *</label>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Повторите новый пароль" required>
+            </div>
+
+            <div class="password-strength">
+                <div class="strength-bars">
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                </div>
+                <span class="strength-text">Сложность пароля</span>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" id="confirmPasswordChangeBtn">
+                    <i class="fas fa-save"></i> Сохранить пароль
+                </button>
+                <button class="btn btn-secondary" id="cancelPasswordChangeBtn">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Контейнеры для уведомлений -->
+<div id="notification-container"></div>
+<div id="toast-container"></div>
+
+<!-- Подключаем JavaScript -->
+<script th:src="@{/js/teacher.js}"></script>
+</body>
+</html>
